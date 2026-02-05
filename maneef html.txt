@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Message for Minnie</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary-pink: #ffafcc;
+            --soft-red: #ff5c8a;
+            --cream: #fff1f2;
+        }
+
+        body {
+            background-color: var(--cream);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        #container {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 400px;
+            position: relative;
+        }
+
+        h1 { color: var(--soft-red); font-size: 1.5rem; }
+        p { color: #555; }
+
+        .btn-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-around;
+            position: relative;
+        }
+
+        button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        #yesBtn { background-color: var(--soft-red); color: white; }
+        #noBtn { background-color: #eee; color: #777; position: absolute; left: 220px; }
+
+        .hidden { display: none; }
+        
+        /* Floating hearts animation */
+        .heart {
+            position: absolute;
+            color: var(--primary-pink);
+            font-size: 20px;
+            animation: float 3s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="container">
+    <div id="step1">
+        <h1 id="main-text">Hey Minnie... ❤️</h1>
+        <p>I was going to build an AI agent to ask this, but I figured I'd do it myself. Ready?</p>
+        <button onclick="nextStep(2)" style="background: var(--primary-pink);">Click for a Surprise</button>
+    </div>
+
+    <div id="step2" class="hidden">
+        <h1>Are you the world's cutest Pakodi?</h1>
+        <button onclick="nextStep(3)" style="background: var(--soft-red); color: white;">Obviously Yes</button>
+    </div>
+
+    <div id="step3" class="hidden">
+        <h1>Will you be my Valentine? 🌹</h1>
+        <p>Think carefully... (or don't)</p>
+        <div class="btn-container">
+            <button id="yesBtn" onclick="celebrate()">YES</button>
+            <button id="noBtn" onmouseover="moveButton()">NO</button>
+        </div>
+    </div>
+
+    <div id="final" class="hidden">
+        <h1 style="font-size: 2.5rem;">YAY! ❤️</h1>
+        <p>Best decision you've ever made. See you soon, Snow!</p>
+        <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHpueXN3Y3I0eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/MDJ9IbxxvDUQM/giphy.gif" width="200">
+    </div>
+</div>
+
+<script>
+    function nextStep(step) {
+        document.getElementById(`step${step-1}`).classList.add('hidden');
+        document.getElementById(`step${step}`).classList.remove('hidden');
+    }
+
+    function moveButton() {
+        const x = Math.random() * (window.innerWidth - 100);
+        const y = Math.random() * (window.innerHeight - 50);
+        const noBtn = document.getElementById('noBtn');
+        noBtn.style.position = 'fixed';
+        noBtn.style.left = x + 'px';
+        noBtn.style.top = y + 'px';
+    }
+
+    function celebrate() {
+        document.getElementById('step3').classList.add('hidden');
+        document.getElementById('final').classList.remove('hidden');
+        
+        // Confetti effect
+        const duration = 5 * 1000;
+        const animationEnd = Date.now() + duration;
+        const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+        const interval = setInterval(function() {
+            const timeLeft = animationEnd - Date.now();
+            if (timeLeft <= 0) return clearInterval(interval);
+            const particleCount = 50 * (timeLeft / duration);
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } }));
+        }, 250);
+
+        createHearts();
+    }
+
+    function createHearts() {
+        for(let i=0; i<20; i++) {
+            setTimeout(() => {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.classList.add('heart');
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.bottom = '0';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 3000);
+            }, i * 200);
+        }
+    }
+</script>
+</body>
+</html>
